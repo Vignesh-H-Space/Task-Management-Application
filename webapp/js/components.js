@@ -1345,7 +1345,19 @@ if (typeof Components !== 'undefined') {
       refreshBtn.addEventListener('click', () => {
         refreshBtn.disabled = true;
         refreshBtn.textContent = 'Updating...';
-        waitingWorker.postMessage({ type: 'SKIP_WAITING' });
+        if (waitingWorker.state === 'activated') {
+          window.location.reload();
+          return;
+        }
+        try {
+          waitingWorker.postMessage({ type: 'SKIP_WAITING' });
+        } catch (err) {
+          console.warn('[PWA] postMessage SKIP_WAITING failed:', err);
+        }
+        // Fallback: if controllerchange doesn't fire within 1.5s, reload directly
+        setTimeout(() => {
+          window.location.reload();
+        }, 1500);
       });
     }
 

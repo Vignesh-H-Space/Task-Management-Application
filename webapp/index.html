@@ -274,6 +274,10 @@
             <i data-lucide="columns"></i>
             <span>Kanban</span>
           </button>
+          <button class="segment" id="view-mode-backlogs" onclick="switchView('backlogs')" title="Categorized Backlog Board (Priority & Sequential)">
+            <i data-lucide="layers"></i>
+            <span>Backlogs</span>
+          </button>
           <button type="button" class="btn btn-secondary btn-xs" onclick="VaultInspector.openModal()" title="Inspect local storage & recover data" style="margin-left: auto;">
             <i data-lucide="database"></i>
             <span>Data Vault</span>
@@ -294,6 +298,11 @@
       <!-- Kanban Board Container (hidden by default) -->
       <section class="kanban-board-container" id="kanban-board-container" style="display: none;">
         <!-- Rendered by renderKanbanBoard() -->
+      </section>
+
+      <!-- Categorized Backlog Board Container (hidden by default) -->
+      <section class="backlog-board-container" id="backlog-board-container" style="display: none;">
+        <!-- Rendered by renderBacklogBoardView() -->
       </section>
 
       <!-- Filter Controls Bar -->
@@ -391,6 +400,7 @@
   <script src="js/search_controller.js"></script>
   <script src="js/matrix_view.js"></script>
   <script src="js/kanban_view.js"></script>
+  <script src="js/backlog_board_view.js"></script>
   <script src="js/flight_plan_view.js"></script>
   <script src="js/vault_inspector.js"></script>
   <script src="js/profile_engine.js"></script>

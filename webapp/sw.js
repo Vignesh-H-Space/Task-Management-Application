@@ -1,4 +1,4 @@
-const CACHE_NAME = 'tesseract-pwa-v35';
+const CACHE_NAME = 'tesseract-pwa-v36';
 const ASSETS_TO_CACHE = [
   './',
   './login.html',
@@ -36,6 +36,7 @@ const ASSETS_TO_CACHE = [
   './js/search_controller.js',
   './js/matrix_view.js',
   './js/kanban_view.js',
+  './js/backlog_board_view.js',
   './js/profile_engine.js',
   './js/auth_engine.js',
   './js/notification_engine.js',

@@ -962,6 +962,8 @@ function renderAll() {
       renderEisenhowerMatrix();
     } else if (state.viewMode === 'kanban') {
       renderKanbanBoard();
+    } else if (state.viewMode === 'backlogs') {
+      if (typeof renderBacklogBoardView === 'function') renderBacklogBoardView();
     } else {
       renderTaskList();
     }
@@ -1018,10 +1020,12 @@ function switchView(mode) {
   const listBtn = document.getElementById('view-mode-list');
   const matrixBtn = document.getElementById('view-mode-matrix');
   const kanbanBtn = document.getElementById('view-mode-kanban');
+  const backlogsBtn = document.getElementById('view-mode-backlogs');
   const filterBar = document.querySelector('.filter-bar');
   const flightContainer = document.getElementById('flight-plan-container');
   const matrixContainer = document.getElementById('eisenhower-matrix-container');
   const kanbanContainer = document.getElementById('kanban-board-container');
+  const backlogsContainer = document.getElementById('backlog-board-container');
   const tasksContainer = document.getElementById('tasks-container');
 
   // Reset all button states
@@ -1029,12 +1033,14 @@ function switchView(mode) {
   if (listBtn) listBtn.classList.toggle('active', mode === 'list');
   if (matrixBtn) matrixBtn.classList.toggle('active', mode === 'eisenhower');
   if (kanbanBtn) kanbanBtn.classList.toggle('active', mode === 'kanban');
+  if (backlogsBtn) backlogsBtn.classList.toggle('active', mode === 'backlogs');
 
   // Hide all views
   if (flightContainer) flightContainer.style.display = 'none';
   if (tasksContainer) tasksContainer.style.display = 'none';
   if (matrixContainer) matrixContainer.style.display = 'none';
   if (kanbanContainer) kanbanContainer.style.display = 'none';
+  if (backlogsContainer) backlogsContainer.style.display = 'none';
   if (filterBar) filterBar.style.display = 'none';
 
   // Show the selected view
@@ -1051,6 +1057,9 @@ function switchView(mode) {
   } else if (mode === 'kanban') {
     if (kanbanContainer) kanbanContainer.style.display = 'flex';
     if (typeof renderKanbanBoard === 'function') renderKanbanBoard();
+  } else if (mode === 'backlogs') {
+    if (backlogsContainer) backlogsContainer.style.display = 'block';
+    if (typeof renderBacklogBoardView === 'function') renderBacklogBoardView();
   }
   if (typeof lucide !== 'undefined') lucide.createIcons();
 }
