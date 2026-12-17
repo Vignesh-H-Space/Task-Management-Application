@@ -19,7 +19,7 @@ const TIERS = [
 let state = {
   tasks: [],
   activeHorizon: 'general', // 'general' | 'daily' | 'weekly' | 'monthly' | 'quarterly' | 'annual' | 'all'
-  statusFilter: 'all', // 'all' | 'active' | 'completed'
+  statusFilter: 'active', // 'all' | 'active' | 'completed'
   categoryFilter: 'all',
   priorityFilter: 'all',
   searchQuery: '',

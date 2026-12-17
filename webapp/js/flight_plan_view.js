@@ -55,7 +55,7 @@ const FlightPlanView = {
         if (Array.isArray(archive)) {
           const existingIds = new Set(yesterdayCompleted.map(t => t.id));
           archive.forEach(item => {
-            if ((item.date === yestDateStr || item.date === '2026-11-02') && !existingIds.has(item.taskId)) {
+            if (item.date === yestDateStr && !existingIds.has(item.taskId)) {
               yesterdayCompleted.push({
                 id: item.taskId,
                 title: item.title,
@@ -79,20 +79,23 @@ const FlightPlanView = {
       return !t.completed && t.dueDate && t.dueDate <= yestDateStr;
     });
 
-    // 2. Today: Scheduled for today, unassigned daily tasks, or tasks completed today
+    // 2. Today: Active (uncompleted) tasks scheduled for today or unassigned daily tasks
     const todayDateStr = dates.today.dateStr;
     const todayTasks = allTasks.filter(t => {
-      const compDate = t.completedAt ? t.completedAt.split('T')[0] : '';
-      if (t.completed && compDate === todayDateStr) return true;
+      if (t.completed) return false;
       if (t.dueDate === todayDateStr) return true;
       if (t.tier === 'daily' && (!t.dueDate || t.dueDate === todayDateStr)) return true;
       return false;
     });
+    const todayCompletedCount = allTasks.filter(t => {
+      const compDate = t.completedAt ? t.completedAt.split('T')[0] : '';
+      return t.completed && compDate === todayDateStr;
+    }).length;
 
-    // 3. Tomorrow: Scheduled for tomorrow
+    // 3. Tomorrow: Active (uncompleted) tasks scheduled for tomorrow
     const tommDateStr = dates.tomorrow.dateStr;
     const tomorrowTasks = allTasks.filter(t => {
-      return t.dueDate === tommDateStr;
+      return !t.completed && t.dueDate === tommDateStr;
     });
 
     return {
@@ -101,7 +104,8 @@ const FlightPlanView = {
         slipped: yesterdaySlipped
       },
       today: {
-        tasks: todayTasks
+        tasks: todayTasks,
+        completedCount: todayCompletedCount
       },
       tomorrow: {
         tasks: tomorrowTasks
@@ -122,8 +126,10 @@ const FlightPlanView = {
     const yestDoneCount = data.yesterday.completed.length;
     const yestSlippedCount = data.yesterday.slipped.length;
 
-    const todayTotal = data.today.tasks.length;
-    const todayDone = data.today.tasks.filter(t => t.completed).length;
+    const todayDone = typeof data.today.completedCount === 'number'
+      ? data.today.completedCount
+      : data.today.tasks.filter(t => t.completed).length;
+    const todayTotal = data.today.tasks.length + todayDone;
     const todayPct = todayTotal > 0 ? Math.round((todayDone / todayTotal) * 100) : 0;
 
     const tommCount = data.tomorrow.tasks.length;
@@ -242,9 +248,6 @@ const FlightPlanView = {
                     <button type="button" class="btn btn-secondary btn-xs" onclick="if(typeof refreshDailyTasks==='function') refreshDailyTasks(true);">
                       <i data-lucide="rotate-ccw" style="width: 12px; height: 12px; vertical-align: middle;"></i>
                       <span>Refresh Daily Tasks</span>
-                    </button>
-                    <button type="button" class="btn btn-warning btn-xs" onclick="if(typeof VaultInspector!=='undefined') VaultInspector.restoreNov2Tasks();">
-                      <span>🔄 Recover Nov 2 Goals</span>
                     </button>
                   </div>
                 </div>

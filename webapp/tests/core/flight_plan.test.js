@@ -84,7 +84,8 @@ describe('3-Day Rolling Flight Plan Engine Tests', () => {
 
     assert.strictEqual(data.yesterday.completed.length, 1, 'Should have 1 completed task for yesterday');
     assert.strictEqual(data.yesterday.slipped.length, 1, 'Should have 1 slipped task for yesterday');
-    assert.strictEqual(data.today.tasks.length, 2, 'Should have 2 tasks for today');
+    assert.strictEqual(data.today.tasks.length, 1, 'Should hide completed tasks from active Today UI');
+    assert.strictEqual(data.today.completedCount, 1, 'Should still track 1 completed task for today progress');
     assert.strictEqual(data.tomorrow.tasks.length, 1, 'Should have 1 task for tomorrow');
   });
 
