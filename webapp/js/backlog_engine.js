@@ -9,7 +9,9 @@ const BACKLOG_STORAGE_KEY = 'tesseract_backlog_data';
 
 const BACKLOG_GROUPS = {
   work: { key: 'work', label: 'Work', color: '#3b82f6', bg: 'rgba(59, 130, 246, 0.12)', icon: 'briefcase' },
+  finance: { key: 'finance', label: 'Finance & Banking', color: '#f59e0b', bg: 'rgba(245, 158, 11, 0.12)', icon: 'landmark' },
   household: { key: 'household', label: 'Household', color: '#8b5cf6', bg: 'rgba(139, 92, 246, 0.12)', icon: 'home' },
+  tech: { key: 'tech', label: 'Tech & Phone', color: '#6366f1', bg: 'rgba(99, 102, 241, 0.12)', icon: 'smartphone' },
   physical: { key: 'physical', label: 'Physical', color: '#10b981', bg: 'rgba(16, 185, 129, 0.12)', icon: 'activity' },
   petty: { key: 'petty', label: 'Petty Errands', color: '#06b6d4', bg: 'rgba(6, 182, 212, 0.12)', icon: 'shopping-bag' },
   other: { key: 'other', label: 'Other', color: '#64748b', bg: 'rgba(100, 116, 139, 0.12)', icon: 'tag' },

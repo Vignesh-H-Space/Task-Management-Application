@@ -8,6 +8,70 @@
 
 const BACKLOG_CAT_MODES_KEY = 'tesseract_backlog_cat_modes';
 
+const DRAFTED_BACKLOGS_PRESET = [
+  // Household — Top-Down Sequential Cleaning (1 -> 18)
+  { objective: 'Ceiling & cupboard outside clean', group: 'household', severity: 'high', seqOrder: 1 },
+  { objective: 'Fan & wall clean', group: 'household', severity: 'high', seqOrder: 2 },
+  { objective: 'Curtains wash', group: 'household', severity: 'moderate', seqOrder: 3, notes: 'Take down dusty curtains before wiping lower surfaces' },
+  { objective: 'Berro up (top) clean', group: 'household', severity: 'moderate', seqOrder: 4 },
+  { objective: 'Shelf 2x above clean', group: 'household', severity: 'moderate', seqOrder: 5 },
+  { objective: 'Aircooler above clean', group: 'household', severity: 'moderate', seqOrder: 6 },
+  { objective: 'Berro (inside) clean', group: 'household', severity: 'moderate', seqOrder: 7 },
+  { objective: 'Dress shelf rearrange', group: 'household', severity: 'low', seqOrder: 8 },
+  { objective: 'Clean green drawer', group: 'household', severity: 'low', seqOrder: 9 },
+  { objective: 'PC & music desk clean', group: 'household', severity: 'moderate', seqOrder: 10 },
+  { objective: 'Organise desk with file clip', group: 'household', severity: 'low', seqOrder: 11 },
+  { objective: 'Bed below clean', group: 'household', severity: 'moderate', seqOrder: 12 },
+  { objective: 'Sleeping mat & pillows sun', group: 'household', severity: 'low', seqOrder: 13 },
+  { objective: 'Dustbin lid clean', group: 'household', severity: 'low', seqOrder: 14 },
+  { objective: 'Bathroom clean', group: 'household', severity: 'high', seqOrder: 15 },
+  { objective: 'Cockroach treatment — downstairs & upstairs', group: 'household', severity: 'high', seqOrder: 16 },
+  { objective: 'Water bottle clean', group: 'household', severity: 'low', seqOrder: 17 },
+  { objective: 'Cycle clean', group: 'household', severity: 'low', seqOrder: 18 },
+
+  // Finance & Banking
+  { objective: '15k money deposit', group: 'finance', severity: 'high' },
+  { objective: 'Bank account creation', group: 'finance', severity: 'high' },
+  { objective: 'Bank locker — take mom kammal', group: 'finance', severity: 'high' },
+  { objective: 'Bank locker — put more things', group: 'finance', severity: 'high' },
+  { objective: 'Bank apps login', group: 'finance', severity: 'moderate' },
+  { objective: 'Bank website login', group: 'finance', severity: 'moderate' },
+  { objective: 'HDFC Excel complete', group: 'finance', severity: 'moderate' },
+  { objective: 'Money manager', group: 'finance', severity: 'moderate' },
+  { objective: 'Groww details of IPO and purchase log', group: 'finance', severity: 'moderate' },
+
+  // Work, Career & Learning
+  { objective: 'PCAP complete', group: 'work', severity: 'high' },
+  { objective: 'Machine learning project complete', group: 'work', severity: 'high' },
+  { objective: 'Haz waste detection complete', group: 'work', severity: 'high' },
+  { objective: 'ProIT bridge course do', group: 'work', severity: 'high' },
+  { objective: 'Write & Improve — write', group: 'work', severity: 'moderate' },
+  { objective: 'Write & Improve — test taking personal account', group: 'work', severity: 'moderate' },
+  { objective: 'Professional advice — note it down', group: 'work', severity: 'moderate' },
+  { objective: 'Project-related good things — note it down', group: 'work', severity: 'moderate' },
+  { objective: 'Web cam usage', group: 'work', severity: 'low' },
+  { objective: 'Books read', group: 'work', severity: 'low' },
+
+  // Tesseract
+  { objective: 'Tesseract app complete', group: 'tesseract', severity: 'high' },
+  { objective: 'Continue daily gratitude & log it in Tesseract too', group: 'tesseract', severity: 'moderate' },
+
+  // Tech & Phone
+  { objective: 'WhatsApp backup in phone', group: 'tech', severity: 'high', notes: 'Do before resetting phone' },
+  { objective: 'If possible reset phone', group: 'tech', severity: 'moderate', notes: 'After WhatsApp backup' },
+  { objective: 'Clean phone in native', group: 'tech', severity: 'moderate' },
+  { objective: 'Clean laptop', group: 'tech', severity: 'moderate' },
+  { objective: 'Songs change to Spotify saved songs', group: 'tech', severity: 'low' },
+  { objective: 'Phone ringtone change', group: 'tech', severity: 'low' },
+
+  // Petty Errands & Personal
+  { objective: 'Order stickable paper for shelves', group: 'petty', severity: 'moderate' },
+  { objective: 'Order sofa cover', group: 'petty', severity: 'moderate' },
+  { objective: 'Handkerchief new', group: 'petty', severity: 'moderate' },
+  { objective: 'Powder box fix', group: 'petty', severity: 'low' },
+  { objective: 'Write letter after a month', group: 'petty', severity: 'low', notes: 'Schedule ~1 month out' }
+];
+
 const BacklogBoardView = {
   draggedId: null,
 
@@ -105,6 +169,86 @@ const BacklogBoardView = {
     this.render();
   },
 
+  reorderDrop(targetId) {
+    const draggedId = this.draggedId;
+    this.draggedId = null;
+    if (!draggedId || draggedId === targetId) return;
+    if (typeof BacklogEngine === 'undefined' || !Array.isArray(BacklogEngine.items)) return;
+
+    const dragged = BacklogEngine.items.find(i => i.id === draggedId);
+    const target = BacklogEngine.items.find(i => i.id === targetId);
+    if (!dragged || !target) return;
+
+    const targetGroup = target.group || 'work';
+    dragged.group = targetGroup;
+
+    const ordered = this.getOrderedItemsForGroup(BacklogEngine.items, targetGroup, 'sequential')
+      .filter(i => i.id !== draggedId);
+    const targetIdx = ordered.findIndex(i => i.id === targetId);
+    if (targetIdx >= 0) {
+      ordered.splice(targetIdx, 0, dragged);
+    } else {
+      ordered.push(dragged);
+    }
+    ordered.forEach((it, idx) => { it.seqOrder = idx + 1; });
+
+    if (typeof BacklogEngine.save === 'function') BacklogEngine.save();
+    this.render();
+  },
+
+  importDraftedBacklogs() {
+    if (typeof BacklogEngine === 'undefined' || !Array.isArray(BacklogEngine.items)) return 0;
+    const existingNames = new Set(
+      BacklogEngine.items.map(i => (i.objective || '').trim().toLowerCase())
+    );
+
+    let addedCount = 0;
+    const nowIso = new Date().toISOString();
+    DRAFTED_BACKLOGS_PRESET.forEach((preset, idx) => {
+      const key = preset.objective.trim().toLowerCase();
+      if (existingNames.has(key)) return;
+      existingNames.add(key);
+      BacklogEngine.items.push({
+        id: `bkl_draft_${Date.now()}_${idx}`,
+        objective: preset.objective,
+        group: preset.group,
+        severity: preset.severity || 'moderate',
+        recurrence: 'none',
+        dueDate: '',
+        reminderDate: null,
+        notes: preset.notes || '',
+        seqOrder: preset.seqOrder || (idx + 1),
+        completed: false,
+        completedAt: null,
+        createdAt: nowIso
+      });
+      addedCount++;
+    });
+
+    // Enable Sequential mode for Household automatically
+    const modes = this.getCategoryModes();
+    modes.household = 'sequential';
+    try {
+      if (typeof localStorage !== 'undefined') {
+        localStorage.setItem(BACKLOG_CAT_MODES_KEY, JSON.stringify(modes));
+      }
+    } catch (e) {
+      console.warn('[BacklogBoard] Failed to save household sequential mode:', e);
+    }
+
+    if (typeof BacklogEngine.save === 'function') BacklogEngine.save();
+    if (typeof showToast === 'function') {
+      showToast(
+        addedCount > 0
+          ? `📥 Loaded ${addedCount} categorized tasks! Household set to Sequential (1 → 18).`
+          : 'All drafted tasks are already on your board.',
+        addedCount > 0 ? 'success' : 'info'
+      );
+    }
+    this.render();
+    return addedCount;
+  },
+
   moveStep(id, direction) {
     if (typeof BacklogEngine === 'undefined' || !Array.isArray(BacklogEngine.items)) return;
     const item = BacklogEngine.items.find(i => i.id === id);
@@ -127,6 +271,86 @@ const BacklogBoardView = {
     this.render();
   },
 
+  reorderDrop(targetId) {
+    const draggedId = this.draggedId;
+    this.draggedId = null;
+    if (!draggedId || draggedId === targetId) return;
+    if (typeof BacklogEngine === 'undefined' || !Array.isArray(BacklogEngine.items)) return;
+
+    const dragged = BacklogEngine.items.find(i => i.id === draggedId);
+    const target = BacklogEngine.items.find(i => i.id === targetId);
+    if (!dragged || !target) return;
+
+    const targetGroup = target.group || 'work';
+    dragged.group = targetGroup;
+
+    const ordered = this.getOrderedItemsForGroup(BacklogEngine.items, targetGroup, 'sequential')
+      .filter(i => i.id !== draggedId);
+    const targetIdx = ordered.findIndex(i => i.id === targetId);
+    if (targetIdx >= 0) {
+      ordered.splice(targetIdx, 0, dragged);
+    } else {
+      ordered.push(dragged);
+    }
+    ordered.forEach((it, idx) => { it.seqOrder = idx + 1; });
+
+    if (typeof BacklogEngine.save === 'function') BacklogEngine.save();
+    this.render();
+  },
+
+  importDraftedBacklogs() {
+    if (typeof BacklogEngine === 'undefined' || !Array.isArray(BacklogEngine.items)) return 0;
+    const existingNames = new Set(
+      BacklogEngine.items.map(i => (i.objective || '').trim().toLowerCase())
+    );
+
+    let addedCount = 0;
+    const nowIso = new Date().toISOString();
+    DRAFTED_BACKLOGS_PRESET.forEach((preset, idx) => {
+      const key = preset.objective.trim().toLowerCase();
+      if (existingNames.has(key)) return;
+      existingNames.add(key);
+      BacklogEngine.items.push({
+        id: `bkl_draft_${Date.now()}_${idx}`,
+        objective: preset.objective,
+        group: preset.group,
+        severity: preset.severity || 'moderate',
+        recurrence: 'none',
+        dueDate: '',
+        reminderDate: null,
+        notes: preset.notes || '',
+        seqOrder: preset.seqOrder || (idx + 1),
+        completed: false,
+        completedAt: null,
+        createdAt: nowIso
+      });
+      addedCount++;
+    });
+
+    // Enable Sequential mode for Household automatically
+    const modes = this.getCategoryModes();
+    modes.household = 'sequential';
+    try {
+      if (typeof localStorage !== 'undefined') {
+        localStorage.setItem(BACKLOG_CAT_MODES_KEY, JSON.stringify(modes));
+      }
+    } catch (e) {
+      console.warn('[BacklogBoard] Failed to save household sequential mode:', e);
+    }
+
+    if (typeof BacklogEngine.save === 'function') BacklogEngine.save();
+    if (typeof showToast === 'function') {
+      showToast(
+        addedCount > 0
+          ? `📥 Loaded ${addedCount} categorized tasks! Household set to Sequential (1 → 18).`
+          : 'All drafted tasks are already on your board.',
+        addedCount > 0 ? 'success' : 'info'
+      );
+    }
+    this.render();
+    return addedCount;
+  },
+
   moveToGroup(id, targetGroup) {
     if (typeof BacklogEngine === 'undefined' || !Array.isArray(BacklogEngine.items)) return;
     const item = BacklogEngine.items.find(i => i.id === id);
@@ -138,6 +362,86 @@ const BacklogBoardView = {
 
     if (typeof BacklogEngine.save === 'function') BacklogEngine.save();
     this.render();
+  },
+
+  reorderDrop(targetId) {
+    const draggedId = this.draggedId;
+    this.draggedId = null;
+    if (!draggedId || draggedId === targetId) return;
+    if (typeof BacklogEngine === 'undefined' || !Array.isArray(BacklogEngine.items)) return;
+
+    const dragged = BacklogEngine.items.find(i => i.id === draggedId);
+    const target = BacklogEngine.items.find(i => i.id === targetId);
+    if (!dragged || !target) return;
+
+    const targetGroup = target.group || 'work';
+    dragged.group = targetGroup;
+
+    const ordered = this.getOrderedItemsForGroup(BacklogEngine.items, targetGroup, 'sequential')
+      .filter(i => i.id !== draggedId);
+    const targetIdx = ordered.findIndex(i => i.id === targetId);
+    if (targetIdx >= 0) {
+      ordered.splice(targetIdx, 0, dragged);
+    } else {
+      ordered.push(dragged);
+    }
+    ordered.forEach((it, idx) => { it.seqOrder = idx + 1; });
+
+    if (typeof BacklogEngine.save === 'function') BacklogEngine.save();
+    this.render();
+  },
+
+  importDraftedBacklogs() {
+    if (typeof BacklogEngine === 'undefined' || !Array.isArray(BacklogEngine.items)) return 0;
+    const existingNames = new Set(
+      BacklogEngine.items.map(i => (i.objective || '').trim().toLowerCase())
+    );
+
+    let addedCount = 0;
+    const nowIso = new Date().toISOString();
+    DRAFTED_BACKLOGS_PRESET.forEach((preset, idx) => {
+      const key = preset.objective.trim().toLowerCase();
+      if (existingNames.has(key)) return;
+      existingNames.add(key);
+      BacklogEngine.items.push({
+        id: `bkl_draft_${Date.now()}_${idx}`,
+        objective: preset.objective,
+        group: preset.group,
+        severity: preset.severity || 'moderate',
+        recurrence: 'none',
+        dueDate: '',
+        reminderDate: null,
+        notes: preset.notes || '',
+        seqOrder: preset.seqOrder || (idx + 1),
+        completed: false,
+        completedAt: null,
+        createdAt: nowIso
+      });
+      addedCount++;
+    });
+
+    // Enable Sequential mode for Household automatically
+    const modes = this.getCategoryModes();
+    modes.household = 'sequential';
+    try {
+      if (typeof localStorage !== 'undefined') {
+        localStorage.setItem(BACKLOG_CAT_MODES_KEY, JSON.stringify(modes));
+      }
+    } catch (e) {
+      console.warn('[BacklogBoard] Failed to save household sequential mode:', e);
+    }
+
+    if (typeof BacklogEngine.save === 'function') BacklogEngine.save();
+    if (typeof showToast === 'function') {
+      showToast(
+        addedCount > 0
+          ? `📥 Loaded ${addedCount} categorized tasks! Household set to Sequential (1 → 18).`
+          : 'All drafted tasks are already on your board.',
+        addedCount > 0 ? 'success' : 'info'
+      );
+    }
+    this.render();
+    return addedCount;
   },
 
   quickAddToGroup(groupKey, inputEl) {
@@ -198,7 +502,9 @@ const BacklogBoardView = {
 
     const groups = (typeof BACKLOG_GROUPS !== 'undefined') ? Object.values(BACKLOG_GROUPS) : [
       { key: 'work', label: 'Work', color: '#3b82f6', bg: 'rgba(59, 130, 246, 0.12)' },
+      { key: 'finance', label: 'Finance & Banking', color: '#f59e0b', bg: 'rgba(245, 158, 11, 0.12)' },
       { key: 'household', label: 'Household', color: '#8b5cf6', bg: 'rgba(139, 92, 246, 0.12)' },
+      { key: 'tech', label: 'Tech & Phone', color: '#6366f1', bg: 'rgba(99, 102, 241, 0.12)' },
       { key: 'physical', label: 'Physical', color: '#10b981', bg: 'rgba(16, 185, 129, 0.12)' },
       { key: 'tesseract', label: 'Tesseract', color: '#f43f5e', bg: 'rgba(244, 63, 94, 0.12)' },
       { key: 'petty', label: 'Petty Errands', color: '#06b6d4', bg: 'rgba(6, 182, 212, 0.12)' },
@@ -237,7 +543,9 @@ const BacklogBoardView = {
           <div class="bkl-board-card sev-${sev.key} ${isUpNext ? 'is-up-next' : ''} ${isLockedStep ? 'is-locked-step' : ''}"
                style="--sev-color: ${sev.color}; --group-color: ${group.color};"
                draggable="true"
-               ondragstart="BacklogBoardView.draggedId='${item.id}'">
+               ondragstart="BacklogBoardView.draggedId='${item.id}'"
+               ondragover="event.preventDefault()"
+               ondrop="event.stopPropagation(); BacklogBoardView.reorderDrop('${item.id}');">
             <div class="bkl-card-top">
               <label class="bkl-check-wrap" title="Tick off (archives to Completed Backlogs)">
                 <input type="checkbox" class="custom-checkbox" onchange="BacklogBoardView.toggleComplete('${item.id}')">
@@ -297,13 +605,23 @@ const BacklogBoardView = {
       `;
     }).join('');
 
+    const existingNames = new Set(allItems.map(i => (i.objective || '').trim().toLowerCase()));
+    const missingDraftCount = DRAFTED_BACKLOGS_PRESET.filter(p => !existingNames.has(p.objective.trim().toLowerCase())).length;
+
     container.innerHTML = `
       <div class="bkl-board-header-bar">
         <div>
           <h3 class="bkl-board-heading">🗂️ Categorized Backlog Board <span class="bkl-total-pill">${totalOpen} open</span></h3>
-          <p class="bkl-board-sub">Switch any category between <b>🔴 Priority</b> (shared high priorities) and <b>🔢 Sequential</b> (1 → 2 → 3). Tick off items to clear them from the board.</p>
+          <p class="bkl-board-sub">Switch any category between <b>🔴 Priority</b> (shared high priorities) and <b>🔢 Sequential</b> (1 → 2 → 3). Drag cards to reorder or move categories, and tick off items to clear them.</p>
         </div>
-        <a href="backlogs.html" class="btn btn-ghost btn-xs">Open Full Table ↗</a>
+        <div style="display: flex; align-items: center; gap: 8px; flex-wrap: wrap;">
+          ${missingDraftCount > 0 ? `
+            <button type="button" class="btn btn-primary btn-xs" onclick="BacklogBoardView.importDraftedBacklogs()">
+              📥 Load Drafted List (${missingDraftCount})
+            </button>
+          ` : ''}
+          <a href="backlogs.html" class="btn btn-ghost btn-xs">Open Full Table ↗</a>
+        </div>
       </div>
       <div class="bkl-board-grid">
         ${columnsHtml}

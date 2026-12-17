@@ -63,4 +63,29 @@ describe('Backlog Board View (Categorized Priority & Sequential) Tests', () => {
     BacklogBoardView.toggleCategoryMode('work');
     assert.strictEqual(BacklogBoardView.getCategoryModes().work, 'priority');
   });
+
+  it('reorders sequential cards via drag-and-drop reorderDrop()', () => {
+    global.BacklogEngine.items = [
+      { id: 'a', objective: 'First', group: 'household', severity: 'low', seqOrder: 1, completed: false },
+      { id: 'b', objective: 'Second', group: 'household', severity: 'low', seqOrder: 2, completed: false },
+      { id: 'c', objective: 'Third', group: 'household', severity: 'low', seqOrder: 3, completed: false }
+    ];
+
+    BacklogBoardView.draggedId = 'c';
+    BacklogBoardView.reorderDrop('a');
+
+    const ordered = BacklogBoardView.getOrderedItemsForGroup(global.BacklogEngine.items, 'household', 'sequential');
+    assert.deepStrictEqual(ordered.map(i => i.id), ['c', 'a', 'b']);
+  });
+
+  it('imports all 50 drafted tasks without duplicates and sets Household to sequential', () => {
+    const addedFirst = BacklogBoardView.importDraftedBacklogs();
+    assert.strictEqual(addedFirst, 50);
+    assert.strictEqual(global.BacklogEngine.items.length, 50);
+    assert.strictEqual(BacklogBoardView.getCategoryModes().household, 'sequential');
+
+    const addedSecond = BacklogBoardView.importDraftedBacklogs();
+    assert.strictEqual(addedSecond, 0);
+    assert.strictEqual(global.BacklogEngine.items.length, 50);
+  });
 });
